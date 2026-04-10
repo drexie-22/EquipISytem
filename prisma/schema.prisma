@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url = "file:./dev.db"
+}
+
+model Course {
+  id          Int           @id @default(autoincrement())
+  name        String        @unique
+  type        String
+  isArchived  Boolean       @default(false)
+  equipment   Equipment[]
+  borrowLogs  BorrowLog[]
+}
+
+model Equipment {
+  id              Int             @id @default(autoincrement())
+  name            String
+  description     String?
+  serialNumber    String?
+  propertySticker String?         @unique
+  status          String          @default("In Service")
+  courseId        Int?
+  location        String?
+  room            String?
+  createdAt       DateTime        @default(now())
+  isArchived      Boolean         @default(false)
+  course          Course?         @relation(fields: [courseId], references: [id])
+  borrowLogs      BorrowLog[]
+  maintenanceLogs Maintenance[]
+}
+
+model BorrowLog {
+  id           Int       @id @default(autoincrement())
+  equipmentId  Int
+  borrowerName String
+  departmentId Int?
+  borrowedDate DateTime  @default(now())
+  returnDate   DateTime?
+  status       String    @default("Borrowed")
+  equipment    Equipment @relation(fields: [equipmentId], references: [id])
+  department   Course?   @relation(fields: [departmentId], references: [id])
+}
+
+model Maintenance {
+  id          Int       @id @default(autoincrement())
+  equipmentId Int
+  issue       String
+  status      String    @default("Ongoing")
+  technician  String?
+  date        DateTime  @default(now())
+  equipment   Equipment @relation(fields: [equipmentId], references: [id])
+}
